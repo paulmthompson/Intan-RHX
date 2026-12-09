@@ -1,0 +1,13 @@
+# Meta Infer 1.3.0 passing floor (whole-program C++ analysis)
+# Enforces DEADLOCK, NULLPTR_DEREFERENCE, PULSE_UNINITIALIZED_VALUE, DEAD_STORE,
+# MEMORY_LEAK_*, RESOURCE_LEAK, DIVIDE_BY_ZERO, BUFFER_OVERRUN_*, SIOF, etc.
+#
+# Disabled for now:
+# - Copy-performance hints (noisy on legacy Qt/std::string value params)
+--disable-issue-type PULSE_CONST_REFABLE
+--disable-issue-type PULSE_UNNECESSARY_COPY
+--disable-issue-type PULSE_UNNECESSARY_COPY_ASSIGNMENT
+--disable-issue-type PULSE_UNNECESSARY_COPY_INTERMEDIATE
+# - Unaudited RacerD lock consistency warnings & libstdc++ std::map iterator FP
+--disable-issue-type LOCK_CONSISTENCY_VIOLATION
+--disable-issue-type USE_AFTER_DELETE

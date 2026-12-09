@@ -1,0 +1,6 @@
+{
+  "analyze": [
+    "--analyzers", "clangsa",
+    "--enable=sensitive"
+  ]
+}

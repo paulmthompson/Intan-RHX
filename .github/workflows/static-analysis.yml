@@ -1,0 +1,82 @@
+name: Static Analysis
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  codechecker-floor:
+    name: CodeChecker Floor (clang-tidy, clangsa, cppcheck)
+    uses: ./.github/workflows/linux-clang-build.yml
+    with:
+      runs-on: ubuntu-24.04
+      qt-version: '6.2.4'
+      qt-modules: qtmultimedia
+      build-type: RelWithDebInfo
+      build-testing: false
+      export-compile-commands: true
+      extra-apt-packages: clang-tidy clang-tools cppcheck
+      post-build-script: |
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        export PATH="$HOME/.local/bin:$PATH"
+        uv tool install --python 3.12 codechecker
+        CodeChecker version
+        CodeChecker analyzers
+
+        rc=0
+        for step in tidy clangsa-engine clangsa-gui cppcheck; do
+          echo "::group::CodeChecker floor: ${step}"
+          BUILD_DIR="${BUILD_DIR}" JOBS="$(nproc)" ./tools/static_analysis/run_floor.sh "${step}" || rc=1
+          echo "::endgroup::"
+        done
+        exit "${rc}"
+      upload-artifact-path: build/codechecker
+      upload-artifact-name: codechecker-reports
+
+  clazy-floor:
+    name: Clazy Floor (Qt)
+    uses: ./.github/workflows/linux-clang-build.yml
+    with:
+      runs-on: ubuntu-24.04
+      qt-version: '6.2.4'
+      qt-modules: qtmultimedia
+      build-type: RelWithDebInfo
+      build-testing: false
+      export-compile-commands: true
+      extra-apt-packages: clazy
+      post-build-script: |
+        clazy-standalone --version
+        BUILD_DIR="${BUILD_DIR}" JOBS="$(nproc)" ./tools/static_analysis/run_floor.sh clazy
+      upload-artifact-path: build/codechecker/floor_clazy
+      upload-artifact-name: clazy-reports
+
+  infer-floor:
+    name: Meta Infer Floor (v1.3.0)
+    uses: ./.github/workflows/linux-clang-build.yml
+    with:
+      runs-on: ubuntu-24.04
+      qt-version: '6.2.4'
+      qt-modules: qtmultimedia
+      build-type: RelWithDebInfo
+      build-testing: false
+      export-compile-commands: true
+      post-build-script: |
+        INFER_VERSION="1.3.0"
+        curl -fsSL "https://github.com/facebook/infer/releases/download/v${INFER_VERSION}/infer-linux-x86_64-v${INFER_VERSION}.tar.xz" -o /tmp/infer.tar.xz
+        sudo mkdir -p /opt/infer
+        sudo tar -xf /tmp/infer.tar.xz --strip-components=1 -C /opt/infer
+        rm -f /tmp/infer.tar.xz
+        export PATH="/opt/infer/bin:$PATH"
+        infer --version
+
+        BUILD_DIR="${BUILD_DIR}" JOBS="$(nproc)" ./tools/static_analysis/run_floor.sh infer
+      upload-artifact-path: build/codechecker/floor_infer
+      upload-artifact-name: infer-reports

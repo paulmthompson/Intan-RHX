@@ -575,7 +575,7 @@ void TCPDisplay::addChannel(const QString& channelName)
             thisChannel->setOutputToTcpStim(true);
         }
     } else {
-        signalSources->channelByName(channelName)->setOutputToTcp(true);
+        thisChannel->setOutputToTcp(true);
     }
 }
 
@@ -602,22 +602,28 @@ void TCPDisplay::removeChannel(const QString& channelName)
         QStringList separatedChannelName = channelName.split('|');
         QString nativeChannelName = separatedChannelName.at(0);
         QString filterName = separatedChannelName.at(1);
+        Channel *thisChannel = signalSources->channelByName(nativeChannelName);
+        if (!thisChannel)
+            return;
         if (filterName == "WIDE")
-            signalSources->channelByName(nativeChannelName)->setOutputToTcp(false);
+            thisChannel->setOutputToTcp(false);
         else if (filterName == "LOW")
-            signalSources->channelByName(nativeChannelName)->setOutputToTcpLow(false);
+            thisChannel->setOutputToTcpLow(false);
         else if (filterName == "HIGH")
-            signalSources->channelByName(nativeChannelName)->setOutputToTcpHigh(false);
+            thisChannel->setOutputToTcpHigh(false);
         else if (filterName == "SPK")
-            signalSources->channelByName(nativeChannelName)->setOutputToTcpSpike(false);
+            thisChannel->setOutputToTcpSpike(false);
         else if (filterName == "DC")
-            signalSources->channelByName(nativeChannelName)->setOutputToTcpDc(false);
+            thisChannel->setOutputToTcpDc(false);
         else if (filterName == "STIM")
-            signalSources->channelByName(nativeChannelName)->setOutputToTcpStim(false);
+            thisChannel->setOutputToTcpStim(false);
         else
             return;
     } else { // Otherwise, just toggle the channel's outputToTcp
-        signalSources->channelByName(channelName)->setOutputToTcp(false);
+        Channel *thisChannel = signalSources->channelByName(channelName);
+        if (!thisChannel)
+            return;
+        thisChannel->setOutputToTcp(false);
     }
 }
 

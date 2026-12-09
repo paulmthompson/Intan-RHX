@@ -1,0 +1,12 @@
+{
+  "analyze": [
+    "--analyzers", "cppcheck",
+    "--enable=default",
+    "--disable=cppcheck-uninitMemberVar",
+    "--disable=cppcheck-noCopyConstructor",
+    "--disable=cppcheck-noOperatorEq",
+    "--disable=cppcheck-virtualCallInConstructor",
+    "--disable=cppcheck-duplInheritedMember",
+    "--analyzer-config", "cppcheck:libraries=qt"
+  ]
+}

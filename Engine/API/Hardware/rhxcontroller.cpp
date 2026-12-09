@@ -943,9 +943,6 @@ void RHXController::setAnalogInTriggerThreshold(double voltageThreshold)
 // Set state of manual stimulation trigger 0-7 (e.g., from keypresses).
 void RHXController::setManualStimTrigger(int trigger, bool triggerOn)
 {
-    if (type != ControllerStimRecord) return;
-    std::lock_guard<std::mutex> lockOk(okMutex);
-
     if ((trigger < 0) || (trigger > 7)) {
         std::cerr << "Error in RHXController::setManualStimTrigger: trigger out of range.\n";
         return;
@@ -964,7 +961,7 @@ void RHXController::setManualStimTrigger(int trigger, bool triggerOn)
     if (type != ControllerStimRecord) {
         return;
     }
-    std::lock_guard<std::mutex> lockOk2(okMutex);
+    std::lock_guard<std::mutex> lockOk(okMutex);
 
     dev->SetWireInValue(WireInManualTriggers_S_USB2, bitValue, mask);
     dev->UpdateWireIns();

@@ -1,0 +1,13 @@
+# Skip build artifacts, Qt autogen, FetchContent deps, and third-party headers
+-*/build/*
+-*_autogen*
+-*/_deps/*
+-*/includes/*
+-*/tests/*
+
+# GUI module and entry point only
++*/GUI/*
++*/main.cpp
+
+# Exclude everything else
+-*

@@ -1,0 +1,14 @@
+# Skip build artifacts, Qt autogen (moc/uic/rcc), FetchContent deps, third-party headers, and tests
+-*/build/*
+-*_autogen*
+-*/_deps/*
+-*/includes/*
+-*/tests/*
+
+# Include production source code
++*/Engine/*
++*/GUI/*
++*/main.cpp
+
+# Exclude everything else (Qt headers, system headers, etc.)
+-*

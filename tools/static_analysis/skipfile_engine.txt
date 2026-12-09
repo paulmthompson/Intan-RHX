@@ -1,0 +1,12 @@
+# Skip build artifacts, Qt autogen, FetchContent deps, and third-party headers
+-*/build/*
+-*_autogen*
+-*/_deps/*
+-*/includes/*
+-*/tests/*
+
+# Engine module only
++*/Engine/*
+
+# Exclude everything else
+-*

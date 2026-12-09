@@ -62,7 +62,6 @@ void WaveformProcessorThread::run()
     const int NumBlocks = 1;  // Note: GPU spike extraction works on single data blocks only; this value must be 1 if spikes are read.
     const int NumSamples = NumBlocks * RHXDataBlock::samplesPerDataBlock(type);
     uint16_t* usbData = nullptr;
-    bool firstTime = true;
     bool softwareRefInfoUpdated = false;
     SoftwareReferenceProcessor swRefProcessor(type, numDataStreams, NumSamples, state);
     QElapsedTimer loopTimer, workTimer, reportTimer;
@@ -74,7 +73,7 @@ void WaveformProcessorThread::run()
 
         if (keepGoing) {
             running = true;
-            firstTime = true;
+            bool firstTime = true;
             softwareRefInfoUpdated = false;
 
             loopTimer.start();

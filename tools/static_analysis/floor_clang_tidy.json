@@ -1,0 +1,33 @@
+{
+  "analyze": [
+    "--analyzers", "clang-tidy",
+    "--disable-all",
+    "--enable=bugprone-use-after-move",
+    "--enable=cppcoreguidelines-slicing",
+    "--enable=bugprone-dangling-handle",
+    "--enable=bugprone-unchecked-optional-access",
+    "--enable=bugprone-infinite-loop",
+    "--enable=bugprone-suspicious-stringview-data-usage",
+    "--enable=bugprone-stringview-nullptr",
+    "--enable=bugprone-copy-constructor-init",
+    "--enable=bugprone-virtual-near-miss",
+    "--enable=bugprone-redundant-branch-condition",
+    "--enable=bugprone-sizeof-expression",
+    "--enable=bugprone-suspicious-memset-usage",
+    "--enable=bugprone-misplaced-widening-cast",
+    "--enable=bugprone-assert-side-effect",
+    "--enable=bugprone-inaccurate-erase",
+    "--enable=bugprone-swapped-arguments",
+    "--enable=bugprone-suspicious-semicolon",
+    "--enable=bugprone-assignment-in-if-condition",
+    "--enable=bugprone-parent-virtual-call",
+    "--enable=bugprone-unhandled-self-assignment",
+    "--enable=bugprone-undelegated-constructor",
+    "--enable=bugprone-bool-pointer-implicit-conversion",
+    "--enable=bugprone-fold-init-type",
+    "--enable=bugprone-string-constructor",
+    "--enable=bugprone-unused-raii",
+    "--enable=bugprone-unused-return-value",
+    "--enable=misc-redundant-expression"
+  ]
+}

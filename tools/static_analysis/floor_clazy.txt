@@ -1,0 +1,4 @@
+# Clazy passing floor: full level0 + level1 minus legacy umbrella includes and global QString constants
+level1
+no-no-module-include
+no-non-pod-global-static

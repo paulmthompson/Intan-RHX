@@ -95,10 +95,10 @@ TraditionalIntanFileManager::TraditionalIntanFileManager(const QString& fileName
     bool discontinuity = false;
     int i;
     for (i = 1; i < (int) infoList.size(); ++i) {
-        IntanHeaderInfo info2;
+        IntanHeaderInfo info2{};
         QString errorMsg2;
-        DataFileReader::readHeader(infoList.at(i).path() + "/" + infoList.at(i).fileName(), info2, errorMsg2);
-        if (info2 != *info) {   // Headers must be equal.
+        if (!DataFileReader::readHeader(infoList.at(i).path() + "/" + infoList.at(i).fileName(), info2, errorMsg2) ||
+            info2 != *info) {   // Headers must be readable and equal.
             discontinuity = true;
             break;
         } else if (info2.firstTimeStamp != (lastTimeStamp + 1) &&  // Time stamps must be contiguous.
