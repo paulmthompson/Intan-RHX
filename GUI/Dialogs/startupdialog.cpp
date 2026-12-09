@@ -40,10 +40,11 @@ StartupDialog::StartupDialog(ControllerType controllerType_, AmplifierSampleRate
     stimStepSize(stimStepSize_),
     rememberSettings(rememberSettings_)
 {
-    QGroupBox *sampleRateGroupBox;
+    const bool isStimRecord = (controllerType == ControllerStimRecord);
+    QGroupBox *sampleRateGroupBox = nullptr;
     sampleRateComboBox = new QComboBox(this);
 
-    if (controllerType == ControllerStimRecord) {
+    if (isStimRecord) {
         sampleRateGroupBox = new QGroupBox(tr("Sample Rate / Stimulation Time Resolution"), this);
         sampleRateComboBox->addItem(tr("20 kHz sample rate (50 ") + MicroSecondsSymbol + tr(" stimulation time resolution)"));
         sampleRateComboBox->addItem(tr("25 kHz sample rate (40 ") + MicroSecondsSymbol + tr(" stimulation time resolution)"));
@@ -74,13 +75,13 @@ StartupDialog::StartupDialog(ControllerType controllerType_, AmplifierSampleRate
     sampleRateLayout->addWidget(new QLabel(tr("Sample Rate"), this));
     sampleRateLayout->addWidget(sampleRateComboBox);
     sampleRateLayout->addStretch(1);
-    if (controllerType == ControllerStimRecord) {
+    if (isStimRecord) {
         sampleRateGroupBox->setLayout(sampleRateLayout);
     }
 
-    QGroupBox *stimStepGroupBox;
+    QGroupBox *stimStepGroupBox = nullptr;
 
-    if (controllerType == ControllerStimRecord) {
+    if (isStimRecord) {
         stimStepGroupBox = new QGroupBox(tr("Stimulation Range / Step Size"), this);
         stimStepComboBox = new QComboBox(this);
         stimStepComboBox->addItem(StimStepSizeString[1]);
@@ -106,7 +107,7 @@ StartupDialog::StartupDialog(ControllerType controllerType_, AmplifierSampleRate
     }
 
     rememberSettingsCheckBox = new QCheckBox(this);
-    if (controllerType == ControllerStimRecord) {
+    if (isStimRecord) {
         rememberSettingsCheckBox->setText(tr("Always use these settings with ") + ControllerTypeString[(int)controllerType]);
     } else {
         rememberSettingsCheckBox->setText(tr("Always use this sample rate with ") + ControllerTypeString[(int)controllerType]);
@@ -122,7 +123,7 @@ StartupDialog::StartupDialog(ControllerType controllerType_, AmplifierSampleRate
 
     QVBoxLayout *mainLayout = new QVBoxLayout;
 
-    if (controllerType == ControllerStimRecord) {
+    if (isStimRecord) {
         mainLayout->addWidget(sampleRateGroupBox);
         mainLayout->addWidget(stimStepGroupBox);
     } else {

@@ -140,8 +140,9 @@ ControlPanelConfigureTab::ControlPanelConfigureTab(ControllerInterface* controll
         connect(liveNotesLineEdit, SIGNAL(returnPressed()), this, SLOT(addLiveNote()));
     }
 
-    QGroupBox *fastSettleGroupBox;
-    if (state->getControllerTypeEnum() != ControllerStimRecord) {
+    const bool hasFastSettle = (state->getControllerTypeEnum() != ControllerStimRecord);
+    QGroupBox *fastSettleGroupBox = nullptr;
+    if (hasFastSettle) {
         if (!state->testMode->getValue()) {
             digOutButton = new QPushButton(tr("Configure"), this);
             QHBoxLayout *digOutLayout = new QHBoxLayout;
@@ -184,7 +185,7 @@ ControlPanelConfigureTab::ControlPanelConfigureTab(ControllerInterface* controll
         fastSettleGroupBox->setLayout(fastSettleLayout);
     }
     configLayout->addLayout(configTopLayout1);
-    if (state->getControllerTypeEnum() != ControllerStimRecord) {
+    if (hasFastSettle) {
         configLayout->addWidget(fastSettleGroupBox);
     }
     if (!state->testMode->getValue()) {

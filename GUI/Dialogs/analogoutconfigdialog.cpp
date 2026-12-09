@@ -203,7 +203,11 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
         }
     }
 
-    QHBoxLayout *dac1Layout1, *dac2Layout1, *dac3Layout1, *dac4Layout1, *dac5Layout1, *dac6Layout1, *dac7Layout1, *dac8Layout1;
+    const bool hasEightAnalogOuts = eightAnalogOuts;
+    const bool hasDacRef = (state->getControllerTypeEnum() != ControllerRecordUSB2);
+
+    QHBoxLayout *dac1Layout1 = nullptr, *dac2Layout1 = nullptr, *dac3Layout1 = nullptr, *dac4Layout1 = nullptr,
+                *dac5Layout1 = nullptr, *dac6Layout1 = nullptr, *dac7Layout1 = nullptr, *dac8Layout1 = nullptr;
     dac1Layout1 = new QHBoxLayout;
     dac1Layout1->addWidget(new QLabel(tr("ANALOG OUT 1 (Audio L):"), this));
     dac1Layout1->addWidget(dac1Label);
@@ -212,7 +216,7 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
     dac2Layout1->addWidget(new QLabel(tr("ANALOG OUT 2 (Audio R):"), this));
     dac2Layout1->addWidget(dac2Label);
     dac2Layout1->addStretch(1);
-    if (eightAnalogOuts) {
+    if (hasEightAnalogOuts) {
         dac3Layout1 = new QHBoxLayout;
         dac3Layout1->addWidget(new QLabel(tr("ANALOG OUT 3:"), this));
         dac3Layout1->addWidget(dac3Label);
@@ -240,7 +244,8 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
     }
 
     const int HSpacing = 146;
-    QHBoxLayout *dac1Layout2, *dac2Layout2, *dac3Layout2, *dac4Layout2, *dac5Layout2, *dac6Layout2, *dac7Layout2, *dac8Layout2;
+    QHBoxLayout *dac1Layout2 = nullptr, *dac2Layout2 = nullptr, *dac3Layout2 = nullptr, *dac4Layout2 = nullptr,
+                *dac5Layout2 = nullptr, *dac6Layout2 = nullptr, *dac7Layout2 = nullptr, *dac8Layout2 = nullptr;
 
     dac1Layout2 = new QHBoxLayout;
     dac1Layout2->addWidget(dac1SetButton);
@@ -261,7 +266,7 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
     dac2Layout2->addWidget(dac2ThresholdSpinBox);
     dac2Layout2->addWidget(dac2ThresholdEnableCheckBox);
 
-    if (eightAnalogOuts) {
+    if (hasEightAnalogOuts) {
         dac3Layout2 = new QHBoxLayout;
         dac3Layout2->addWidget(dac3SetButton);
         dac3Layout2->addWidget(dac3DisableButton);
@@ -317,14 +322,15 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
         dac8Layout2->addWidget(dac8ThresholdEnableCheckBox);
     }
 
-    QVBoxLayout *dac1Layout, *dac2Layout, *dac3Layout, *dac4Layout, *dac5Layout, *dac6Layout, *dac7Layout, *dac8Layout;
+    QVBoxLayout *dac1Layout = nullptr, *dac2Layout = nullptr, *dac3Layout = nullptr, *dac4Layout = nullptr,
+                *dac5Layout = nullptr, *dac6Layout = nullptr, *dac7Layout = nullptr, *dac8Layout = nullptr;
     dac1Layout = new QVBoxLayout;
     dac1Layout->addLayout(dac1Layout1);
     dac1Layout->addLayout(dac1Layout2);
     dac2Layout = new QVBoxLayout;
     dac2Layout->addLayout(dac2Layout1);
     dac2Layout->addLayout(dac2Layout2);
-    if (eightAnalogOuts) {
+    if (hasEightAnalogOuts) {
         dac3Layout = new QVBoxLayout;
         dac3Layout->addLayout(dac3Layout1);
         dac3Layout->addLayout(dac3Layout2);
@@ -345,12 +351,13 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
         dac8Layout->addLayout(dac8Layout2);
     }
 
-    QFrame *frame1, *frame2, *frame3, *frame4, *frame5, *frame6, *frame7, *frame8, *frame9;
+    QFrame *frame1 = nullptr, *frame2 = nullptr, *frame3 = nullptr, *frame4 = nullptr, *frame5 = nullptr,
+           *frame6 = nullptr, *frame7 = nullptr, *frame8 = nullptr, *frame9 = nullptr;
     frame1 = new QFrame(this);
     frame1->setFrameShape(QFrame::HLine);
     frame2 = new QFrame(this);
     frame2->setFrameShape(QFrame::HLine);
-    if (eightAnalogOuts) {
+    if (hasEightAnalogOuts) {
         frame3 = new QFrame(this);
         frame3->setFrameShape(QFrame::HLine);
         frame4 = new QFrame(this);
@@ -365,9 +372,9 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
         frame8->setFrameShape(QFrame::HLine);
     }
 
-    QHBoxLayout *dacRefLabelLayout, *dacRefLayout;
-    QLabel *labelRef;
-    if (state->getControllerTypeEnum() != ControllerRecordUSB2) {
+    QHBoxLayout *dacRefLabelLayout = nullptr, *dacRefLayout = nullptr;
+    QLabel *labelRef = nullptr;
+    if (hasDacRef) {
         frame9 = new QFrame(this);
         frame9->setFrameShape(QFrame::HLine);
 
@@ -433,7 +440,7 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
     mainLayout->addWidget(frame1);
     mainLayout->addLayout(dac2Layout);
     mainLayout->addWidget(frame2);
-    if (eightAnalogOuts) {
+    if (hasEightAnalogOuts) {
         mainLayout->addLayout(dac3Layout);
         mainLayout->addWidget(frame3);
         mainLayout->addLayout(dac4Layout);
@@ -447,7 +454,7 @@ AnalogOutConfigDialog::AnalogOutConfigDialog(SystemState* state_, ControllerInte
         mainLayout->addLayout(dac8Layout);
         mainLayout->addWidget(frame8);
     }
-    if (state->getControllerTypeEnum() != ControllerRecordUSB2) {
+    if (hasDacRef) {
         mainLayout->addLayout(dacRefLabelLayout);
         mainLayout->addLayout(dacRefLayout);
         mainLayout->addWidget(labelRef);

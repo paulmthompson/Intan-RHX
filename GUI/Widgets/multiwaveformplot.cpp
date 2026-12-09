@@ -1309,8 +1309,8 @@ void MultiWaveformPlot::drawBetweenWaveformMarker(QPainter &painter, int xPositi
     if (!dragState.fromPinned && hoverWaveIndex.inPinned) return;
     if (!(listManager->isValidDragTarget(hoverWaveIndex, numFiltersDisplayed, arrangeByFilter))) return;
 
-    int y;
-    int ySpace;
+    int y = 0;
+    int ySpace = 18;
     int length = listManager->numDisplayedWaveforms(hoverWaveIndex.inPinned);
     if (hoverWaveIndex.index == -1) {
         y = listManager->displayedWaveform(0, hoverWaveIndex.inPinned)->yTop - 5;

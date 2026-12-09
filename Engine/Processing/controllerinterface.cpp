@@ -1327,10 +1327,11 @@ void ControllerInterface::uploadAmpStimMagnitudesStopped(Channel* ampChannel, St
 
     int firstPhaseAmplitude = round(parameters->firstPhaseAmplitude->getValue() / currentstep);
     int secondPhaseAmplitude = round(parameters->secondPhaseAmplitude->getValue() / currentstep);
-    int posMag = ((StimPolarity)parameters->stimPolarity->getIndex() == PositiveFirst) ? firstPhaseAmplitude
-                                                                                         : secondPhaseAmplitude;
-    int negMag = ((StimPolarity)parameters->stimPolarity->getIndex() == NegativeFirst) ? firstPhaseAmplitude
-                                                                                         : secondPhaseAmplitude;
+    const int stimPolarityIndex = parameters->stimPolarity->getIndex();
+    int posMag = (stimPolarityIndex == PositiveFirst) ? firstPhaseAmplitude
+                                                      : secondPhaseAmplitude;
+    int negMag = (stimPolarityIndex == NegativeFirst) ? firstPhaseAmplitude
+                                                      : secondPhaseAmplitude;
 
     commandSequenceLength = chipRegisters.createCommandListSetStimMagnitudes(commandList, channel, posMag, 0, negMag, 0);
     rhxController->uploadCommandList(commandList, AbstractRHXController::AuxCmd1, 0);  // RHS - bank doesn't matter
@@ -1383,10 +1384,11 @@ bool ControllerInterface::uploadAmpStimMagnitudesDuringMaintenance(int stream, i
 
     int firstPhaseAmplitude = round(parameters->firstPhaseAmplitude->getValue() / currentstep);
     int secondPhaseAmplitude = round(parameters->secondPhaseAmplitude->getValue() / currentstep);
-    int posMag = ((StimPolarity)parameters->stimPolarity->getIndex() == PositiveFirst) ? firstPhaseAmplitude
-                                                                                         : secondPhaseAmplitude;
-    int negMag = ((StimPolarity)parameters->stimPolarity->getIndex() == NegativeFirst) ? firstPhaseAmplitude
-                                                                                         : secondPhaseAmplitude;
+    const int stimPolarityIndex = parameters->stimPolarity->getIndex();
+    int posMag = (stimPolarityIndex == PositiveFirst) ? firstPhaseAmplitude
+                                                      : secondPhaseAmplitude;
+    int negMag = (stimPolarityIndex == NegativeFirst) ? firstPhaseAmplitude
+                                                      : secondPhaseAmplitude;
 
     const int commandSequenceLength =
         chipRegisters.createCommandListSetStimMagnitudes(commandList, chipChannel, posMag, 0, negMag, 0);

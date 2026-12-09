@@ -39,7 +39,7 @@ class ControlPanelAudioAnalogTab;
 class ControlPanelTriggerTab;
 class RhsDigOutLiveControlsWidget;
 
-class ControlPanel : public AbstractPanel
+class ControlPanel final : public AbstractPanel
 {
     Q_OBJECT
 public:
