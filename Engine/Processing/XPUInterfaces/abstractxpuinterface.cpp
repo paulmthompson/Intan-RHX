@@ -255,7 +255,7 @@ void AbstractXPUInterface::updateFromState()
 
     // If any AmplifierSignal spikeThresholds have changed, update value in 'hoops' to inform XPU
     std::vector<std::string> ampChannelNames = state->signalSources->amplifierChannelsNameList();
-    for (auto name : ampChannelNames) {
+    for (const auto& name : ampChannelNames) {
         int channelIndex = state->getSerialIndex(QString::fromStdString(name));
         Channel* thisChannel = state->signalSources->channelByName(QString::fromStdString(name));
         hoops[channelIndex].threshold = thisChannel->getSpikeThreshold();

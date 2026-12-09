@@ -88,8 +88,7 @@ void configureMicrosecondSpinLimits(TimeSpinBox* spin, QLabel* label,
     const QString toolTipText = QObject::tr(
         "Allowed range: %1 to %2 (%3 to %4 µs). "
         "Values are rounded to the sample period (%5).")
-                                    .arg(minFormatted)
-                                    .arg(maxFormatted)
+                                    .arg(minFormatted, maxFormatted)
                                     .arg(minUs, 0, 'f', 0)
                                     .arg(maxUs, 0, 'f', 0)
                                     .arg(timestepFormatted);

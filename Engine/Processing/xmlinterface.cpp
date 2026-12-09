@@ -36,6 +36,7 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QTranslator>
+#include <utility>
 
 
 XMLInterface::XMLInterface(SystemState *state_, ControllerInterface* controllerInterface_, XMLIncludeParameters includeParameters_) :
@@ -345,12 +346,12 @@ void XMLInterface::saveAsElement(QXmlStreamWriter &stream) const
                 }
 
                 // Get read-only attributes
-                QStringList readOnlyChannelList = thisChannel->getAttributes(XMLGroupReadOnly);
+                const QStringList readOnlyChannelList = thisChannel->getAttributes(XMLGroupReadOnly);
 
                 // Begin Channel element
                 stream.writeStartElement("StimChannel");
 
-                for (auto attribute : readOnlyChannelList) {
+                for (const auto& attribute : readOnlyChannelList) {
                     QStringList subsections = attribute.split(":_:");
                     QString name = "\n\t\t\t" + subsections.at(0);
                     QString value = subsections.at(1);
@@ -367,7 +368,7 @@ void XMLInterface::saveAsElement(QXmlStreamWriter &stream) const
                         }
                         stream.writeStartElement("StimProgram");
                         stream.writeAttribute("index", QString::number(static_cast<int>(bank)));
-                        for (auto attribute : programList) {
+                        for (const auto& attribute : std::as_const(programList)) {
                             QStringList subsections = attribute.split(":_:");
                             QString name = "\n\t\t\t" + subsections.at(0);
                             QString value = subsections.at(1);
@@ -379,7 +380,7 @@ void XMLInterface::saveAsElement(QXmlStreamWriter &stream) const
                 } else {
                     QStringList channelList = thisChannel->getAttributes(XMLGroupStimParameters);
                     channelList.sort();
-                    for (auto attribute : channelList) {
+                    for (const auto& attribute : std::as_const(channelList)) {
                         QStringList subsections = attribute.split(":_:");
                         QString name = "\n\t\t\t" + subsections.at(0);
                         QString value = subsections.at(1);
@@ -1070,10 +1071,10 @@ bool XMLInterface::parseStimParameters(const QByteArray &byteArray, QString &err
             }
 
             parsedNestedPrograms = true;
-            QXmlStreamAttributes programAttributes = stream.attributes();
+            const QXmlStreamAttributes programAttributes = stream.attributes();
             bool indexOk = false;
             int programIndex = 0;
-            for (auto attribute : programAttributes) {
+            for (const auto& attribute : programAttributes) {
                 if (attribute.name().toString().toLower() == "index") {
                     programIndex = attribute.value().toInt(&indexOk);
                     break;
@@ -1086,7 +1087,7 @@ bool XMLInterface::parseStimParameters(const QByteArray &byteArray, QString &err
                 return false;
             }
 
-            for (auto attribute : programAttributes) {
+            for (const auto& attribute : programAttributes) {
                 QString attributeName = attribute.name().toString();
                 if (attributeName.compare("index", Qt::CaseInsensitive) == 0) {
                     continue;
@@ -1109,7 +1110,7 @@ bool XMLInterface::parseStimParameters(const QByteArray &byteArray, QString &err
         }
 
         if (!parsedNestedPrograms) {
-            for (auto attribute : attributes) {
+            for (const auto& attribute : std::as_const(attributes)) {
                 QString attributeName = attribute.name().toString();
                 QString attributeValue = attribute.value().toString();
 
