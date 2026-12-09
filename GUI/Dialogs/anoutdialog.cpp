@@ -155,7 +155,10 @@ AnOutDialog::AnOutDialog(SystemState* state_, Channel* channel_, QWidget *parent
     connect(buttonBox, SIGNAL(rejected()), this, SLOT(reject()));
 
     // Connect internal signals and slots.
-    connect(enableStimCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
+    //connect(enableStimCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
+    connect(enableStimCheckBox, SIGNAL(toggled(bool)), this, SLOT(enableWidgets()));
+
+
     connect(pulseOrTrainComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(enableWidgets()));
     connect(stimShapeComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(enableWidgets()));
 

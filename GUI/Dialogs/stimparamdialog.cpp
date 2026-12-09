@@ -222,9 +222,15 @@ StimParamDialog::StimParamDialog(SystemState* state_, Channel* channel_, QWidget
     connect(buttonBox, SIGNAL(rejected()), this, SLOT(reject()));
 
     // Connect internal signals and slots.
-    connect(enableChargeRecoveryCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
-    connect(enableAmpSettleCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
-    connect(enableStimCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
+    //connect(enableChargeRecoveryCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
+    connect(enableChargeRecoveryCheckBox, SIGNAL(toggled(bool)), this, SLOT(enableWidgets()));
+    //connect(enableAmpSettleCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
+    connect(enableAmpSettleCheckBox, SIGNAL(toggled(bool)), this, SLOT(enableWidgets()));
+
+
+    //connect(enableStimCheckBox, SIGNAL(checkStateChanged(Qt::CheckState)), this, SLOT(enableWidgets()));
+    connect(enableStimCheckBox, SIGNAL(toggled(bool)), this, SLOT(enableWidgets()));
+
     connect(pulseOrTrainComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(enableWidgets()));
     connect(stimShapeComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(enableWidgets()));
     connect(triggerSourceComboBox, SIGNAL(currentIndexChanged(int)),
@@ -256,6 +262,7 @@ StimParamDialog::StimParamDialog(SystemState* state_, Channel* channel_, QWidget
     connect(postStimChargeRecovOnSpinBox, SIGNAL(editingFinished()), this, SLOT(roundTimeInputs()));
     connect(firstPhaseAmplitudeSpinBox, SIGNAL(editingFinished()), this, SLOT(roundCurrentInputs()));
     connect(secondPhaseAmplitudeSpinBox, SIGNAL(editingFinished()), this, SLOT(roundCurrentInputs()));
+
     connect(enableStimCheckBox, SIGNAL(toggled(bool)), stimFigure, SLOT(highlightStimTrace(bool)));
 
     // Connect signals to stimFigure's non-highlight slots.
