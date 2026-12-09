@@ -1,0 +1,69 @@
+name: Setup Linux Clang + Qt Build Environment
+description: Installs Clang, Ninja, OpenCL, Lua/OpenGL/XKB system libraries, and Qt via install-qt-action.
+
+inputs:
+  qt-version:
+    description: 'Qt version to install via install-qt-action'
+    required: false
+    default: '6.2.4'
+  qt-modules:
+    description: 'Space-separated extra Qt modules to install'
+    required: false
+    default: 'qtmultimedia'
+  extra-apt-packages:
+    description: 'Space-separated additional apt packages to install (e.g. clang-tidy cppcheck clang-tools)'
+    required: false
+    default: ''
+  cache-qt:
+    description: 'Whether to cache the Qt installation'
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Install Linux build dependencies
+      shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive
+        EXTRA_APT_PACKAGES: ${{ inputs.extra-apt-packages }}
+      run: |
+        set -euo pipefail
+        pkgs=(
+          clang
+          ninja-build
+          ocl-icd-opencl-dev
+          liblua5.3-dev
+          libudev-dev
+          libgl-dev
+          libglu1-mesa-dev
+          libxkbcommon-dev
+        )
+        if [[ -n "${EXTRA_APT_PACKAGES}" ]]; then
+          read -r -a extra_pkgs <<< "${EXTRA_APT_PACKAGES}"
+          pkgs+=("${extra_pkgs[@]}")
+        fi
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends "${pkgs[@]}"
+
+    - name: Install Qt ${{ inputs.qt-version }}
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: ${{ inputs.qt-version }}
+        host: linux
+        target: desktop
+        arch: gcc_64
+        modules: ${{ inputs.qt-modules }}
+        cache: ${{ inputs.cache-qt }}
+        install-deps: 'true'
+
+    - name: Verify toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        clang --version
+        clang++ --version
+        cmake --version
+        ninja --version
+        echo "QT_ROOT_DIR=${QT_ROOT_DIR}"
+        "${QT_ROOT_DIR}/bin/qmake" --version

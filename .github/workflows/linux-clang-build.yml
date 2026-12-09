@@ -1,0 +1,204 @@
+name: Reusable Linux Clang Build
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: 'GitHub Actions runner label'
+        type: string
+        default: 'ubuntu-24.04'
+      qt-version:
+        description: 'Qt version to install via install-qt-action'
+        type: string
+        default: '6.2.4'
+      qt-modules:
+        description: 'Space-separated extra Qt modules to install'
+        type: string
+        default: 'qtmultimedia'
+      build-type:
+        description: 'CMake build type (Debug, Release, RelWithDebInfo, MinSizeRel)'
+        type: string
+        default: 'RelWithDebInfo'
+      build-dir:
+        description: 'CMake build directory'
+        type: string
+        default: 'build'
+      c-compiler:
+        description: 'C compiler executable'
+        type: string
+        default: 'clang'
+      cxx-compiler:
+        description: 'C++ compiler executable'
+        type: string
+        default: 'clang++'
+      export-compile-commands:
+        description: 'Generate compile_commands.json (CMAKE_EXPORT_COMPILE_COMMANDS=ON)'
+        type: boolean
+        default: true
+      build-testing:
+        description: 'Configure and build test targets (BUILD_TESTING)'
+        type: boolean
+        default: true
+      cmake-args:
+        description: 'Additional arguments passed to cmake configure (supports shell quoting)'
+        type: string
+        default: ''
+      build-target:
+        description: 'Optional space-separated CMake target(s) to build (empty builds all targets)'
+        type: string
+        default: ''
+      extra-apt-packages:
+        description: 'Additional space-separated apt packages to install (e.g. clang-tidy cppcheck clang-tools)'
+        type: string
+        default: ''
+      pre-build-script:
+        description: 'Optional bash commands run before CMake configure/build (e.g. install Infer)'
+        type: string
+        default: ''
+      configure-wrapper:
+        description: 'Optional wrapper command prefixing cmake configure (e.g. scan-build)'
+        type: string
+        default: ''
+      build-wrapper:
+        description: 'Optional wrapper command prefixing cmake --build (e.g. scan-build, infer capture --)'
+        type: string
+        default: ''
+      run-build:
+        description: 'Whether to execute cmake --build'
+        type: boolean
+        default: true
+      post-build-script:
+        description: 'Optional bash commands run after build in the same job (e.g. clang-tidy, cppcheck, infer analyze)'
+        type: string
+        default: ''
+      upload-compile-commands:
+        description: 'Upload compile_commands.json as a workflow artifact'
+        type: boolean
+        default: false
+      upload-artifact-path:
+        description: 'Optional path(s) to upload as a workflow artifact after build/analysis'
+        type: string
+        default: ''
+      upload-artifact-name:
+        description: 'Artifact name used when upload-artifact-path is set'
+        type: string
+        default: 'linux-clang-analysis-artifacts'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux Clang (${{ inputs.build-type }}, Qt ${{ inputs.qt-version }})
+    runs-on: ${{ inputs.runs-on }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Linux Clang and Qt environment
+        uses: ./.github/actions/setup-linux-clang-env
+        with:
+          qt-version: ${{ inputs.qt-version }}
+          qt-modules: ${{ inputs.qt-modules }}
+          extra-apt-packages: ${{ inputs.extra-apt-packages }}
+          cache-qt: 'true'
+
+      - name: Run pre-build script
+        if: ${{ inputs.pre-build-script != '' }}
+        shell: bash
+        env:
+          BUILD_DIR: ${{ inputs.build-dir }}
+          BUILD_TYPE: ${{ inputs.build-type }}
+          C_COMPILER: ${{ inputs.c-compiler }}
+          CXX_COMPILER: ${{ inputs.cxx-compiler }}
+          PRE_BUILD_SCRIPT: ${{ inputs.pre-build-script }}
+        run: bash -euo pipefail -c "${PRE_BUILD_SCRIPT}"
+
+      - name: Configure CMake (Ninja + Clang)
+        shell: bash
+        env:
+          BUILD_DIR: ${{ inputs.build-dir }}
+          BUILD_TYPE: ${{ inputs.build-type }}
+          C_COMPILER: ${{ inputs.c-compiler }}
+          CXX_COMPILER: ${{ inputs.cxx-compiler }}
+          EXPORT_COMPILE_COMMANDS: ${{ inputs.export-compile-commands && 'ON' || 'OFF' }}
+          BUILD_TESTING: ${{ inputs.build-testing && 'ON' || 'OFF' }}
+          CMAKE_ARGS: ${{ inputs.cmake-args }}
+          CONFIGURE_WRAPPER: ${{ inputs.configure-wrapper }}
+        run: |
+          set -euo pipefail
+          cmake_cmd=(
+            cmake
+            -S .
+            -B "${BUILD_DIR}"
+            -G Ninja
+            -DCMAKE_C_COMPILER="${C_COMPILER}"
+            -DCMAKE_CXX_COMPILER="${CXX_COMPILER}"
+            -DCMAKE_BUILD_TYPE="${BUILD_TYPE}"
+            -DCMAKE_PREFIX_PATH="${QT_ROOT_DIR}"
+            -DCMAKE_EXPORT_COMPILE_COMMANDS="${EXPORT_COMPILE_COMMANDS}"
+            -DBUILD_TESTING="${BUILD_TESTING}"
+          )
+          if [[ -n "${CMAKE_ARGS}" ]]; then
+            mapfile -d '' -t extra_args < <(
+              python3 -c 'import os, shlex, sys; [sys.stdout.write(a + "\0") for a in shlex.split(os.environ["CMAKE_ARGS"])]'
+            )
+            cmake_cmd+=("${extra_args[@]}")
+          fi
+          if [[ -n "${CONFIGURE_WRAPPER}" ]]; then
+            mapfile -d '' -t wrapper_cmd < <(
+              python3 -c 'import os, shlex, sys; [sys.stdout.write(a + "\0") for a in shlex.split(os.environ["CONFIGURE_WRAPPER"])]'
+            )
+            cmake_cmd=("${wrapper_cmd[@]}" "${cmake_cmd[@]}")
+          fi
+          "${cmake_cmd[@]}"
+
+      - name: Build
+        if: ${{ inputs.run-build }}
+        shell: bash
+        env:
+          BUILD_DIR: ${{ inputs.build-dir }}
+          BUILD_TARGET: ${{ inputs.build-target }}
+          BUILD_WRAPPER: ${{ inputs.build-wrapper }}
+        run: |
+          set -euo pipefail
+          build_cmd=(cmake --build "${BUILD_DIR}")
+          if [[ -n "${BUILD_TARGET}" ]]; then
+            read -r -a targets <<< "${BUILD_TARGET}"
+            build_cmd+=(--target "${targets[@]}")
+          fi
+          if [[ -n "${BUILD_WRAPPER}" ]]; then
+            mapfile -d '' -t wrapper_cmd < <(
+              python3 -c 'import os, shlex, sys; [sys.stdout.write(a + "\0") for a in shlex.split(os.environ["BUILD_WRAPPER"])]'
+            )
+            build_cmd=("${wrapper_cmd[@]}" "${build_cmd[@]}")
+          fi
+          "${build_cmd[@]}"
+
+      - name: Run post-build script
+        if: ${{ inputs.post-build-script != '' }}
+        shell: bash
+        env:
+          BUILD_DIR: ${{ inputs.build-dir }}
+          BUILD_TYPE: ${{ inputs.build-type }}
+          C_COMPILER: ${{ inputs.c-compiler }}
+          CXX_COMPILER: ${{ inputs.cxx-compiler }}
+          POST_BUILD_SCRIPT: ${{ inputs.post-build-script }}
+        run: bash -euo pipefail -c "${POST_BUILD_SCRIPT}"
+
+      - name: Upload compile_commands.json
+        if: ${{ inputs.upload-compile-commands && inputs.export-compile-commands }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-commands
+          path: ${{ inputs.build-dir }}/compile_commands.json
+          if-no-files-found: error
+
+      - name: Upload build/analysis artifacts
+        if: ${{ always() && inputs.upload-artifact-path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.upload-artifact-name }}
+          path: ${{ inputs.upload-artifact-path }}
+          if-no-files-found: warn
