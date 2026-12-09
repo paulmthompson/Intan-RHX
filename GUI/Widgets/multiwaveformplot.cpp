@@ -1546,6 +1546,10 @@ int MultiWaveformPlot::getYScaleHeightAndText(const DisplayedWaveform* waveform,
         return round(yScaleFactor);
     }
 
+    if (!yScaleList) {
+        return 0;
+    }
+
     double yValue = (double) maxHeight / yScaleFactor;
     int height = round(yScaleList->getNumericValue(0) * yScaleFactor);
     label = yScaleList->getDisplayValueString(0);

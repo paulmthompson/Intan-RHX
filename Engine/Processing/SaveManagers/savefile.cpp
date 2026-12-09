@@ -41,7 +41,7 @@ SaveFile::SaveFile(const QString& fileName_, int bufferSize_) :
     if (!file->open(QIODevice::WriteOnly)) {
         std::cerr << "SaveFile: Cannot open file " << fileName.toStdString() << " for writing: " <<
                 qPrintable(file->errorString()) << '\n';
-        if (file) delete file;
+        delete file;
         file = nullptr;
         return;
     }
@@ -449,7 +449,7 @@ void SaveFile::forceFlush()
     if (!file->open(QIODevice::Append)) {
         std::cerr << "SaveFile:: Cannot open file " << fileName.toStdString() << " for writing: " <<
                 qPrintable(file->errorString()) << '\n';
-        if (file) delete file;
+        delete file;
         file = nullptr;
         return;
     }
@@ -464,7 +464,7 @@ void SaveFile::openForAppend()
     if (!file->open(QIODevice::Append)) {
         std::cerr << "SaveFile: Cannot open file " << fileName.toStdString() << " for appended writing: " <<
                 qPrintable(file->errorString()) << '\n';
-        if (file) delete file;
+        delete file;
         file = nullptr;
         return;
     }

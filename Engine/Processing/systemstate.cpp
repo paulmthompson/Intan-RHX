@@ -1428,7 +1428,7 @@ void SystemState::setupLog()
     if (!file->open(QIODevice::WriteOnly)) {
         QMessageBox::warning(nullptr, "Problem Saving IntanRHX Error Log", "Cannot open text file for saving errors to disk. Is the file being used, or located in an administrator-only directory?");
         logErrors = false;
-        if (file) delete file;
+        delete file;
         return;
     }
     file->write("Log successfully opened\n");
@@ -1444,7 +1444,7 @@ void SystemState::writeToLog(QString message)
     QFile *file = new QFile(logFileName);
     if (!file->open(QIODevice::WriteOnly | QIODevice::Append)) {
         QMessageBox::warning(nullptr, "Saving IntanRHX Error Message Error", "Cannot open text file for saving errors to disk (writeonly, append, SystemState)");
-        if (file) delete file;
+        delete file;
         return;
     }
     file->write(message.toLocal8Bit());

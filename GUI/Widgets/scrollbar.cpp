@@ -129,7 +129,7 @@ ScrollBarState ScrollBar::getState() const
 
 void ScrollBar::restoreState(const ScrollBarState& savedState)
 {
-    scrollState.range = scrollState.range;
+    scrollState.range = savedState.range;
     for (int i = 0; i < (int) savedState.topPosition.size(); ++i) {
         if (i < (int) scrollState.topPosition.size()) {
             scrollState.topPosition[i] = savedState.topPosition[i];

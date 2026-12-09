@@ -40,8 +40,8 @@ SmartSpinBox::SmartSpinBox(double step_, QWidget *parent) :
     doubleSpinBox->setSingleStep(step);
 
     // When the Smart Spin Box's value is changed, emit a signal and scale units.
-    connect(this, SIGNAL(valueChanged(double)), this, SLOT(sendSignalValueMicro(double)));
-    connect(this, SIGNAL(trueValueChanged(double)), this, SLOT(scaleUnits(double)));
+    connect(this, &SmartSpinBox::valueChanged, this, &SmartSpinBox::sendSignalValueMicro);
+    connect(this, &SmartSpinBox::trueValueChanged, this, &SmartSpinBox::scaleUnits);
 
     // When the Double Spin Box within Smart Spin Box's value is changed or editing has finished,
     // emit a complementary signal from the Smart Spin Box.

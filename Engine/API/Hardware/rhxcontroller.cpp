@@ -106,13 +106,15 @@ std::vector<std::string> RHXController::listAvailableDeviceSerials()
 // Returns 1 if successful, -1 if FrontPanel cannot be loaded, and -2 if board can't be found.
 int RHXController::open(const std::string& boardSerialNumber)
 {
+    delete dev;
     dev = new okCFrontPanel;
-    std::cout << "Attempting to connect to device '" << boardSerialNumber.c_str() << "'\n";
+    std::cout << "Attempting to connect to device '" << boardSerialNumber << "'\n";
 
     okCFrontPanel::ErrorCode result = dev->OpenBySerial(boardSerialNumber);
     // Attempt to open device.
     if (result != okCFrontPanel::NoError) {
         delete dev;
+        dev = nullptr;
         std::cerr << "Device could not be opened.  Is one connected?\n";
         std::cerr << "Error = " << result << "\n";
         return -2;
@@ -134,9 +136,9 @@ int RHXController::open(const std::string& boardSerialNumber)
 // Returns 1 if successful, -1 if FrontPanel cannot be loaded, and -2 if board can't be found.
 int RHXController::open()
 {
-    dev = new okCFrontPanel;
-    std::string serialNumber = dev->GetDeviceListSerial(0).c_str();
-    delete dev;
+    okCFrontPanel *tempDev = new okCFrontPanel;
+    std::string serialNumber = tempDev->GetDeviceListSerial(0);
+    delete tempDev;
 
     return open(serialNumber);
 }

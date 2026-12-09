@@ -1164,10 +1164,10 @@ bool XMLInterface::parseStimLegacy(const QByteArray &byteArray, QString &errorMe
 
         QString channelName = stream.attributes().value("", "name").toString();
         channel = state->signalSources->channelByName(channelName);
-        StimParameters *parameters = channel->stimParameters;
         if (!channel) {
             qDebug() << "Error: channel not found: " << channelName;
         } else {
+            StimParameters *parameters = channel->stimParameters;
             if (!readElementLegacy(stream, parameters->enabled, "enabled")) {
                 errorMessage.append("Error: enabled not found");
                 state->releaseUpdate();
@@ -1344,7 +1344,7 @@ bool XMLInterface::parseProbeMapSettingsDOM(const QByteArray &byteArray, QString
             currentPort.siteHeight = portsList.at(port).toElement().attribute("siteHeight", "").toFloat();
             QDomNodeList electrodeSiteList = portsList.at(port).toElement().elementsByTagName("ElectrodeSite");
             for (int electrodeSite = 0; electrodeSite < electrodeSiteList.length(); electrodeSite++) {
-                ElectrodeSite currentElectrodeSite;
+                ElectrodeSite currentElectrodeSite{};
                 currentElectrodeSite.channelNumber = electrodeSiteList.at(electrodeSite).toElement().attribute("channelNumber", "").toInt();
                 currentElectrodeSite.x = electrodeSiteList.at(electrodeSite).toElement().attribute("x", "0").toFloat();
                 currentElectrodeSite.y = electrodeSiteList.at(electrodeSite).toElement().attribute("y", "0").toFloat();
@@ -1373,7 +1373,7 @@ bool XMLInterface::parseProbeMapSettingsDOM(const QByteArray &byteArray, QString
         }
         QDomNodeList textsList = pagesList.at(page).toElement().elementsByTagName("Text");
         for (int text = 0; text < textsList.length(); text++) {
-            Text currentText;
+            Text currentText{};
             currentText.x = textsList.at(text).toElement().attribute("x", "").toFloat();
             currentText.y = textsList.at(text).toElement().attribute("y", "").toFloat();
             currentText.fontHeight = textsList.at(text).toElement().attribute("fontHeight", "").toFloat();
