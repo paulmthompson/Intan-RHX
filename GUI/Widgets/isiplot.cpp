@@ -308,7 +308,7 @@ void ISIPlot::paintEvent(QPaintEvent* /* event */)
                              x1, y1 - 2 * dy, Qt::AlignRight | Qt::AlignBottom);
     plotDecorator.writeLabel("std dev: " + QString::number(isiStdDev, 'f', 1) + " ms",
                              x1, y1 - dy, Qt::AlignRight | Qt::AlignBottom);
-    plotDecorator.writeLabel(QString::number(numISIsRecorded) + ((numISIsRecorded == 1) ? " ISIs recorded" : " ISIs recorded"),
+    plotDecorator.writeLabel(QString::number(numISIsRecorded) + ((numISIsRecorded == 1) ? " ISI recorded" : " ISIs recorded"),
                              x1, y1, Qt::AlignRight | Qt::AlignBottom);
 
     plotDecorator.writeYAxisLabel("probability", ctHist, leftAxisLabelSpacing);
